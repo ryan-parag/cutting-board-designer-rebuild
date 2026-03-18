@@ -1,0 +1,128 @@
+import { useBoardStore } from '@/store/useBoardStore';
+
+export function BoardSettings() {
+  const {
+    config,
+    setSourceBoardLength,
+    setSourceBoardThickness,
+    setEndGrainThickness,
+    setKerf,
+    setFlipEveryOther,
+    setRotateEveryOther,
+  } = useBoardStore();
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Board Settings</h3>
+
+      <div className="grid grid-cols-2 gap-3">
+        <NumberField
+          label="Source Length"
+          value={config.sourceBoardLength}
+          onChange={setSourceBoardLength}
+          unit='"'
+          step={0.5}
+          min={1}
+        />
+        <NumberField
+          label="Source Thickness"
+          value={config.sourceBoardThickness}
+          onChange={setSourceBoardThickness}
+          unit='"'
+          step={0.1}
+          min={0.1}
+        />
+        <NumberField
+          label="End-grain Thickness"
+          value={config.endGrainThickness}
+          onChange={setEndGrainThickness}
+          unit='"'
+          step={0.125}
+          min={0.25}
+        />
+        <NumberField
+          label="Blade Kerf"
+          value={config.kerf}
+          onChange={setKerf}
+          unit='"'
+          step={0.025}
+          min={0}
+        />
+      </div>
+
+      <div className="space-y-2 pt-1">
+        <CheckboxField
+          label="Flip every other layer"
+          checked={config.flipEveryOther}
+          onChange={setFlipEveryOther}
+        />
+        <CheckboxField
+          label="Rotate every other layer"
+          checked={config.rotateEveryOther}
+          onChange={setRotateEveryOther}
+        />
+      </div>
+    </div>
+  );
+}
+
+function NumberField({
+  label,
+  value,
+  onChange,
+  unit,
+  step = 1,
+  min = 0,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  unit: string;
+  step?: number;
+  min?: number;
+}) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+      <div className="transition flex items-center rounded-lg bg-background hover:bg-zinc-100 focus:bg-background border border-zinc-300 focus:border-zinc-950">
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => onChange(Math.max(min, parseFloat(e.target.value) || min))}
+          step={step}
+          min={min}
+          className="h-8 w-full bg-transparent px-2.5 text-sm font-medium tabular-nums text-foreground focus:outline-none"
+        />
+        <span className="pr-2.5 text-xs text-muted-foreground">{unit}</span>
+      </div>
+    </label>
+  );
+}
+
+function CheckboxField({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2.5 cursor-pointer group">
+      <div className={`h-4 w-4 rounded border transition-colors flex items-center justify-center ${
+        checked
+          ? 'bg-foreground border-foreground'
+          : 'border-muted-foreground/40 group-hover:border-muted-foreground'
+      }`}>
+        {checked && (
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <path d="M2 5L4 7L8 3" stroke="hsl(var(--primary-foreground))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+      </div>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
+      <span className="text-xs text-foreground">{label}</span>
+    </label>
+  );
+}

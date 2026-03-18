@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 0 0% 9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+
+    --primary: 0 0% 9%;
+    --primary-foreground: 210 20% 98%;
+
+    --secondary: 210 11% 96%;
+    --secondary-foreground: 0 0% 9%;
+
+    --muted: 210 11% 96%;
+    --muted-foreground: 215 14% 46%;
+
+    --accent: 38 92% 50%;
+    --accent-foreground: 0 0% 9%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 20% 98%;
+
+    --border: 0 0% 0% / 0.06;
+    --input: 214 32% 91%;
+    --ring: 0 0% 9%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 9%;
+    --sidebar-primary: 0 0% 9%;
+    --sidebar-primary-foreground: 210 20% 98%;
+    --sidebar-accent: 210 11% 96%;
+    --sidebar-accent-foreground: 0 0% 9%;
+    --sidebar-border: 0 0% 0% / 0.06;
+    --sidebar-ring: 0 0% 9%;
+
+    /* Custom tokens */
+    --surface: 0 0% 100%;
+    --canvas-dot: 0 0% 0%;
+    --strip-gap: 0 0% 0% / 0.08;
+    --shadow-panel: 0 0 0 1px rgba(0,0,0,.04), 0 2px 4px rgba(0,0,0,.06), 0 12px 24px -4px rgba(0,0,0,.08);
+  }
+
+  .dark {
+    --background: 0 0% 7%;
+    --foreground: 210 20% 98%;
+    --card: 0 0% 10%;
+    --card-foreground: 210 20% 98%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 210 20% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 215 14% 65%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 15%;
+    --ring: 210 20% 98%;
+    --surface: 0 0% 10%;
+    --canvas-dot: 0 0% 100%;
+    --strip-gap: 0 0% 100% / 0.08;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .dot-grid {
+    --dot-bg: white;
+    --dot-color: black;
+    --dot-size: 1px;
+    --dot-space: 8px;
+    background: linear-gradient(90deg, var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space), linear-gradient(var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space),
+		var(--dot-color);
+    opacity: .3;
+  }
+}
