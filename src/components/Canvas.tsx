@@ -34,7 +34,7 @@ function CameraControls({ controlsRef }: { controlsRef: React.RefObject<any> }) 
   };
 
   return (
-    <div className="absolute bottom-10 lg:bottom-4 left-4 z-10 p-3 bg-background/50 backdrop-blur-md border border-black/10 rounded-lg shadow-xl flex flex-col gap-2 w-40">
+    <div className="absolute bottom-8 lg:bottom-4 left-4 z-10 p-3 bg-background/50 backdrop-blur-md border border-black/10 rounded-lg shadow-xl flex flex-col gap-2 w-40">
       <div className="grid grid-cols-2 gap-2">
         <Button size="xs" variant="outline" onClick={() => setCameraPosition([0, 20, 0])}>Top</Button>
         <Button size="xs" variant="outline" onClick={() => setCameraPosition([20, 0, 0])}>Side</Button>
@@ -112,10 +112,6 @@ export function Canvas() {
 
   return (
     <div className="w-full h-full flex flex-col items-center gap-8 pt-4">
-      <div className="inline-flex lg:hidden p-2 rounded-md bg-background border border-black/10 shadow-sm absolute bottom-10 right-4 text-sm font-extrabold gap-1 items-center transition group z-20">
-        <img src="/logo.svg" alt="Cutting Board Designer" className="h-5 w-5" />
-        <span className="hidden group-hover:inline-block">Cutting Board Designer</span>
-      </div>
       <Tabs defaultValue="edge" className="w-full h-full flex flex-col items-center">
         <TabsList size={1} className="shadow-sm border border-black/5">
           <HoverCard size={3}>
@@ -152,7 +148,7 @@ export function Canvas() {
 
         <div className="h-[95%] w-full">
           <TabsContent value="edge" className="h-full w-full">
-            <div className="relative flex flex-col items-center gap-2 p-4 w-full h-full">
+            <div className="relative flex flex-col items-center gap-2 p-0 lg:p-4 w-full h-full">
               <CameraControls controlsRef={edgeControlsRef} />
               <div className="w-full h-full rounded-lg overflow-hidden" style={{ background: 'transparent' }}>
                 <R3FCanvas
@@ -178,7 +174,7 @@ export function Canvas() {
           <TabsContent value="end" className="h-full w-full">
               <>
                 {numSlices > 0 && (
-                  <div className="relative flex flex-col items-center gap-2 w-full h-full p-4">
+                  <div className="relative flex flex-col items-center gap-2 w-full h-full p-0 lg:p-4">
                     <CameraControls controlsRef={endControlsRef} />
                     <div className="w-full h-full rounded-lg overflow-hidden" style={{ background: 'transparent' }}>
                       <R3FCanvas

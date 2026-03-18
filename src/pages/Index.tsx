@@ -51,10 +51,17 @@ function MobileControls() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 lg:hidden">
       <details className="group">
-        <summary className="flex items-center justify-center gap-2 bg-surface border-t border-border px-4 py-3 cursor-pointer transition">
-          <div className="h-1 w-8 rounded-full bg-muted-foreground/30" />
+        <summary className="flex flex-col items-end justify-center gap-1 bg-transparent px-4 py-0 mb-6 cursor-pointer transition">
+          <div className="flex flex-col px-8 py-3 rounded-full bg-white border border-black/10 shadow-sm items-center gap-0.5 transition hover:bg-muted active:scale-95 transform">
+            <div className="h-1 w-5 rounded-full bg-muted-foreground/30" />
+            <span className="text-sm mt-1 font-bold text-zinc-700">Controls</span>
+          </div>
         </summary>
-        <div className="bg-background border-t border-border max-h-[70vh] overflow-y-auto px-4 py-4 space-y-6">
+        <div className="bg-white border-t border-border max-h-[70vh] overflow-y-auto px-4 py-4 space-y-6">
+          <div className="inline-flex text-sm font-extrabold gap-1 items-center transition group z-20">
+            <img src="/logo.svg" alt="Cutting Board Designer" className="h-5 w-5" />
+            <span>Cutting Board Designer</span>
+          </div>
           <BoardSettings />
           <div className="h-px bg-border" />
           <StripController />
