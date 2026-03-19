@@ -47,15 +47,18 @@ const FeedbackPopover = () => {
                 exit={{ opacity: 0 }}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-medium">Feedback</h3>
+                  <div className="flex items-center gap-2">
+                    <MessageSquare size={16} />
+                    <h3 className="text-sm font-medium">Feedback</h3>
+                  </div>
                   <Button variant="outline" size="icon" className="w-8 h-8 rounded-full border-transparent" onClick={() => setIsOpen(false)}>
                     <X size={20} />
                   </Button>
                 </div>
                 <form onSubmit={handleSubmit}>
                   <textarea
-                    className="w-full border border-stone-200 dark:border-stone-600 p-2 text-sm rounded-lg bg-transparent focus:outline-none focus:ring-0 dark:focus:border-stone-200 focus:border-stone-500 h-32"
-                    placeholder="What can we improve?"
+                    className="transition w-full border border-black/10  bg-transparent hover:bg-black/5 p-2 text-sm rounded-md focus:outline-none focus:ring-0 focus:border-black/50 h-32 placeholder:text-black/30"
+                    placeholder="Ideas, suggestions, or issues"
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
                     required
@@ -66,7 +69,7 @@ const FeedbackPopover = () => {
                     placeholder="Your email (optional)"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-stone-200 dark:border-stone-600 p-2 text-sm rounded-lg bg-transparent focus:outline-none focus:ring-0 dark:focus:border-stone-200 focus:border-stone-500"
+                    className="transition w-full border border-black/10 bg-transparent hover:bg-black/5 p-2 text-sm rounded-md focus:outline-none focus:ring-0 focus:border-black/50 placeholder:text-black/30"
                   />
                   <Button
                     type="submit"

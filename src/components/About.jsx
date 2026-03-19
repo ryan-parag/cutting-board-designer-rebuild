@@ -1,9 +1,15 @@
 import { DialogContent } from '@/components/ui/dialog';
+import { motion } from 'framer-motion';
 
 const About = () => {
   return(
     <DialogContent>
-      <div className="h-14 w-14 shadow transform -rotate-12">
+      <motion.div
+        className="h-14 w-14 shadow transform"
+        initial={{ opacity: 0, rotate: 0 }}
+        animate={{ opacity: 1, rotate: '-10deg' }}
+        transition={{ duration: 0.24, delay: .24 }}
+      >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 264 264">
           <g clipPath="url(#logoClip0)">
             <path fill="#00d1b2" d="M128 256c56.089 0 87.269 0 107.635-20.365C256 215.269 256 184.089 256 128c0-56.089 0-87.27-20.365-107.635C215.269 0 184.089 0 128 0 71.911 0 40.73 0 20.365 20.365 0 40.731 0 71.911 0 128c0 56.089 0 87.269 20.365 107.635C40.731 256 71.911 256 128 256z"/>
@@ -17,7 +23,7 @@ const About = () => {
             </clipPath>
           </defs>
         </svg>
-      </div>
+      </motion.div>
       <p>Hey, I’m <a href="https://ryanparag.com" target="_blank" className="font-bold hover:underline">Ryan Parag</a>, a product designer in Tampa, FL. In my novice journey in woodworking, I wanted to make a visual way of planning/designing cutting boards for my own use. This project serves as a tribute and expansion of <a className="font-bold hover:underline" href="https://ericu.github.io/CBDJS/cb.html" target="_blank">Eric's Cutting Board Designer</a>.</p>
       <ul>
         <li>Links:</li>

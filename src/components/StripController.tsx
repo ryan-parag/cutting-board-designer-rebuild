@@ -109,7 +109,7 @@ function StripItem({
       <select
         value={strip.specieId}
         onChange={(e) => onUpdate({ specieId: e.target.value })}
-        className="h-7 flex-1 min-w-0 truncate rounded-md border-none bg-transparent px-1 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        className="h-7 flex-1 min-w-0 truncate rounded-sm border-none bg-transparent group-hover:bg-black/5 px-1 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-ring pr-2"
       >
         {DEFAULT_SPECIES.map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
@@ -124,7 +124,7 @@ function StripItem({
           onChange={(e) => onUpdate({ width: Math.max(0.125, parseFloat(e.target.value) || 0.125) })}
           step={0.125}
           min={0.125}
-          className="h-7 w-14 rounded-md bg-background px-2 text-right text-xs font-medium tabular-nums text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          className="h-7 w-14 rounded-sm border-none bg-transparent group-hover:bg-black/5 px-2 text-right text-xs font-medium tabular-nums text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
         />
         <span className="text-[10px] text-muted-foreground">"</span>
       </div>
