@@ -23,7 +23,7 @@ export function StripController() {
           Add
         </Button>
       </header>
-      <div className="flex-1 h-full overflow-y-auto px-6 py-4 mb-12 space-y-4">
+      <div className="flex-1 h-full overflow-y-auto px-4 py-4 mb-12 space-y-4">
         {strips.length === 0 && (
           <p className="text-xs text-muted-foreground py-4 text-center">No strips yet. Add one to start.</p>
         )}
