@@ -73,15 +73,14 @@ export function Canvas() {
   const endBoardLength = numSlices * sourceBoardThickness;
 
   return (
-    <div className="w-full h-full flex flex-col items-center gap-8 pt-4">
+    <div className="w-full h-full flex flex-col items-center gap-8 pt-4 relative">
+      <FeedbackPopover/>
       <Tabs defaultValue="edge" className="w-full h-full flex flex-col items-center">
         <TabsList size={1} className="shadow-sm border border-black/5">
           <TabsTrigger value="edge">Edge-grain</TabsTrigger>
           <TabsTrigger value="end">End-grain</TabsTrigger>
           <TabsTrigger value="info">Info</TabsTrigger>
         </TabsList>
-
-        <FeedbackPopover/>
 
         <div className="h-[95%] w-full">
           <TabsContent value="edge" className="h-full w-full">
@@ -111,9 +110,9 @@ export function Canvas() {
           <TabsContent value="end" className="h-full w-full">
               <>
                 {numSlices > 0 && (
-                  <div className="relative flex flex-col items-center gap-2 w-full h-full p-0 lg:p-4">
+                  <div className="relative flex flex-col items-center gap-2 w-full h-full">
                     <CameraControls controlsRef={endControlsRef} />
-                    <div className="w-full h-full rounded-lg overflow-hidden" style={{ background: 'transparent' }}>
+                    <div className="w-full h-full p-0 lg:p-4" style={{ background: 'transparent' }}>
                       <R3FCanvas
                         camera={{ position: [0, 8, 12], fov: 40 }}
                         shadows
@@ -139,7 +138,7 @@ export function Canvas() {
                 )}
               </>
           </TabsContent>
-          <TabsContent value="info" className="h-full w-full">
+          <TabsContent value="info" className="h-full w-full p-4">
             <BoardInfo/>
             <div className="h-12 bg-transparent"/>
           </TabsContent>

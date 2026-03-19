@@ -3,7 +3,7 @@ import { BoardSettings } from '@/components/BoardSettings';
 import { StripController } from '@/components/StripController';
 import { MetricsSummary } from '@/components/MetricsSummary';
 import { useBoardStore } from '@/store/useBoardStore';
-import { Trash2, Github, InfoIcon } from 'lucide-react';
+import { SlidersHorizontal, InfoIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import About from '@/components/About';
@@ -61,9 +61,8 @@ function MobileControls() {
     <div className="fixed inset-x-0 bottom-0 left-0 right-0 z-20 lg:hidden">
       <details className="group flex flex-col items-end w-full">
         <summary className="inline-flex gap-1 bg-transparent px-4 py-0 mb-6 cursor-pointer transition">
-          <div className="inline-flex flex-col px-8 py-3 rounded-full bg-white border border-black/10 shadow-sm items-center gap-0.5 transition hover:bg-muted active:scale-95 transform">
-            <div className="h-1 w-5 rounded-full bg-muted-foreground/30" />
-            <span className="text-sm mt-1 font-bold text-zinc-700">Controls</span>
+          <div className="inline-flex flex-col p-3 rounded-full bg-white border border-black/10 shadow-sm items-center gap-0.5 transition hover:bg-muted active:scale-95 transform">
+            <SlidersHorizontal size={20} />
           </div>
         </summary>
         <div className="bg-white border-t border-border max-h-[70vh] overflow-y-auto py-4 space-y-2 w-screen flex-1">

@@ -85,7 +85,7 @@ const BoardInfo = () => {
     <div className="flex flex-col w-full mx-auto max-w-2xl my-8 rounded-md bg-background border border-black/10 shadow-sm">
       <div className="p-4">
         <div className="h-20 w-20">
-          <img src={cuttingBoardTypes.edgeGrain.image} alt={cuttingBoardTypes.edgeGrain.name}/>
+          <img width="64px" src={cuttingBoardTypes.edgeGrain.image} alt={cuttingBoardTypes.edgeGrain.name}/>
         </div>
         <h3 className="font-bold text-xl">{cuttingBoardTypes.edgeGrain.name}</h3>
         <p>{cuttingBoardTypes.edgeGrain.description}</p>
@@ -103,7 +103,7 @@ const BoardInfo = () => {
       <hr/>
       <div className="p-4">
         <div className="h-20 w-20">
-          <img src={cuttingBoardTypes.endGrain.image} alt={cuttingBoardTypes.endGrain.name}/>
+          <img width="64px" src={cuttingBoardTypes.endGrain.image} alt={cuttingBoardTypes.endGrain.name}/>
         </div>
         <h3 className="font-bold text-xl">{cuttingBoardTypes.endGrain.name}</h3>
         <p>{cuttingBoardTypes.endGrain.description}</p>
