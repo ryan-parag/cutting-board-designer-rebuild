@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { Canvas as R3FCanvas } from '@react-three/fiber';
 import { OrbitControls, Line, Text } from '@react-three/drei';
 import { useBoardStore } from '@/store/useBoardStore';
 import { getSpecieColor } from '@/data/species';
 import * as THREE from 'three';
 import { Tabs, TabsList, TabsTrigger, TabsContent} from '@/components/ui/tabs';
-import { Grid } from 'lucide-react';
+import { Grid, Loader } from 'lucide-react';
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import BoardInfo from './BoardInfo';
@@ -57,6 +57,8 @@ export function Canvas() {
 
   const edgeControlsRef = useRef<any>();
   const endControlsRef = useRef<any>();
+  const [currentTab, setCurrentTab] = useState('edge');
+  const [isLoading, setIsLoading] = useState(false);
 
   if (strips.length === 0) {
     return (
@@ -72,17 +74,33 @@ export function Canvas() {
   const numSlices = sliceWidth > 0 ? Math.floor(sourceBoardLength / sliceWidth) : 0;
   const endBoardLength = numSlices * sourceBoardThickness;
 
+  const handleTabChange = (value: string) => {
+    setIsLoading(true);
+    setCurrentTab(value);
+    // Simulate loading completion after a short delay
+    const timer = setTimeout(() => setIsLoading(false), 300);
+    return () => clearTimeout(timer);
+  };
+
   return (
     <div className="w-full h-full flex flex-col items-center gap-8 pt-4 relative">
       <FeedbackPopover/>
-      <Tabs defaultValue="edge" className="w-full h-full flex flex-col items-center">
+      <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full h-full flex flex-col items-center">
         <TabsList size={1} className="shadow-sm border border-black/5">
           <TabsTrigger value="edge">Edge-grain</TabsTrigger>
           <TabsTrigger value="end">End-grain</TabsTrigger>
           <TabsTrigger value="info">Info</TabsTrigger>
         </TabsList>
 
-        <div className="h-[95%] w-full">
+        <div className="h-[95%] w-full relative">
+          {isLoading && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-sm rounded-lg">
+              <div className="flex flex-col items-center gap-3">
+                <Loader className="w-8 h-8 animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground">Loading...</p>
+              </div>
+            </div>
+          )}
           <TabsContent value="edge" className="h-full w-full">
             <div className="relative flex flex-col items-center gap-2 p-0 lg:p-4 w-full h-full">
               <CameraControls controlsRef={edgeControlsRef} />
@@ -211,7 +229,7 @@ function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, 
       <OrbitControls ref={controlsRef} enablePan={false} minDistance={5} maxDistance={25} />
       <group>
         {stripMeshes.map((m) => (
-          <WoodStrip key={m.id} {...m} />
+          <WoodStrip key={m.id} {...m} grainType='edge' />
         ))}
       </group>
       <Dimensions
@@ -285,7 +303,7 @@ function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickn
       <OrbitControls ref={controlsRef} enablePan={false} minDistance={5} maxDistance={25} />
       <group>
         {meshes.map((m) => (
-          <WoodStrip key={m.key} id={m.key} {...m} selected={false} />
+          <WoodStrip key={m.key} id={m.key} {...m} selected={false} grainType='end' />
         ))}
       </group>
       <Dimensions
@@ -361,9 +379,10 @@ interface WoodStripProps {
   d: number;
   color: string;
   selected: boolean;
+  grainType: 'edge' | 'end';
 }
 
-function WoodStrip({ x, y, z, w, h, d, color, selected }: WoodStripProps) {
+function WoodStrip({ x, y, z, w, h, d, color, selected, grainType }: WoodStripProps) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   const material = useMemo(() => {
