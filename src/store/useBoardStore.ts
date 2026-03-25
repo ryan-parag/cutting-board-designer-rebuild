@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { BoardConfig, BoardMetrics, Strip } from '@/types/board';
+import type { BoardConfig, BoardMetrics, Strip, BoardType } from '@/types/board';
 import { DEFAULT_SPECIES, getSpecieById } from '@/data/species';
 
 function generateId() {
@@ -67,7 +67,10 @@ interface BoardStore {
   config: BoardConfig;
   metrics: BoardMetrics;
   selectedStripId: string | null;
+  currentStep: number;
 
+  setCurrentStep: (v: number) => void;
+  setBoardType: (v: BoardType) => void;
   setSourceBoardLength: (v: number) => void;
   setSourceBoardThickness: (v: number) => void;
   setEndGrainThickness: (v: number) => void;
@@ -83,8 +86,10 @@ interface BoardStore {
   loadPreset: (strips: Strip[]) => void;
 }
 
+
 const DEFAULT_CONFIG: BoardConfig = {
   name: 'My Cutting Board',
+  boardType: 'edge',
   sourceBoardLength: 20,
   sourceBoardThickness: 1.2,
   endGrainThickness: 1.5,
@@ -106,7 +111,10 @@ export const useBoardStore = create<BoardStore>()(
         config: DEFAULT_CONFIG,
         metrics: calculateMetrics(DEFAULT_CONFIG),
         selectedStripId: null,
+        currentStep: 0,
 
+        setCurrentStep: (v) => set({ currentStep: v }),
+        setBoardType: (v) => set((s) => recalc({ ...s.config, boardType: v })),
         setSourceBoardLength: (v) =>
           set((s) => recalc({ ...s.config, sourceBoardLength: v })),
         setSourceBoardThickness: (v) =>
@@ -128,10 +136,12 @@ export const useBoardStore = create<BoardStore>()(
         removeStrip: (id) =>
           set((s) => recalc({ ...s.config, strips: s.config.strips.filter((st) => st.id !== id) })),
         updateStrip: (id, updates) =>
-          set((s) => recalc({
-            ...s.config,
-            strips: s.config.strips.map((st) => (st.id === id ? { ...st, ...updates } : st)),
-          })),
+          set((s) =>
+            recalc({
+              ...s.config,
+              strips: s.config.strips.map((st) => (st.id === id ? { ...st, ...updates } : st)),
+            })
+          ),
         reorderStrips: (strips) =>
           set((s) => recalc({ ...s.config, strips })),
         selectStrip: (id) => set({ selectedStripId: id }),

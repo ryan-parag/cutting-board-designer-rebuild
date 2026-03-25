@@ -34,9 +34,9 @@ const FeedbackPopover = () => {
   };
 
   return (
-    <div className="absolute top-4 right-4 z-50">
+    <div className=" absolute bottom-8 md:bottom-4 left-auto right-6 z-20">
       <AnimatePresence>
-        <div className={`transition transform bg-white border border-black/10 shadow-lg overflow-hidden ${isOpen ? 'rounded-lg' : 'rounded-full'}`}>
+        <div className={`transition transform backdrop-blur-xl border border-black/5 shadow-lg overflow-hidden ${isOpen ? 'rounded-lg bg-white' : 'rounded-full bg-black/10'}`}>
           {
             isOpen ? (
               <motion.div

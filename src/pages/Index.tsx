@@ -5,12 +5,18 @@ import { MetricsSummary } from '@/components/MetricsSummary';
 import { useBoardStore } from '@/store/useBoardStore';
 import { SlidersHorizontal, InfoIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogTrigger } from '@/components/ui/dialog';
-import About from '@/components/About';
+import FeedbackPopover from '@/components/FeedbackPopover';
+import { Stepper } from '@/components/Stepper';
+import { CutStrips } from '@/components/steps/CutStrips';
+import { GluePanel } from '@/components/steps/GluePanel';
+import { CutSlices } from '@/components/steps/CutSlices';
+import { FinalGlueUp } from '@/components/steps/FinalGlueUp';
+import { NavLink } from '@/components/NavLink';
+import { Drawer } from 'vaul';
 
-export default function Index() {
+function Designer() {
   return (
-    <div className="flex h-svh w-full overflow-hidden">
+    <div className="flex h-screen w-full overflow-hidden">
       {/* Configuration Sidebar */}
       <aside className="relative z-10 w-[360px] shrink-0 border-r border-black/10 bg-surface flex flex-col shadow-[-4px_0_24px_rgba(0,0,0,0.02)] max-lg:hidden">
         <header className="flex items-center gap-2 px-6 py-5 border-b border-border">
@@ -18,14 +24,9 @@ export default function Index() {
           <h1 className="flex-1 text-base text-zinc-950 font-extrabold text-muted-foreground">
             Cutting Board Designer
           </h1>
-          <Dialog>
-            <DialogTrigger>
-              <Button variant="icon" size="xs">
-                <InfoIcon size={16} />
-              </Button>
-            </DialogTrigger>
-            <About/>
-          </Dialog>
+          <NavLink to="/about">
+            <InfoIcon size={16} />
+          </NavLink>
         </header>
         <div className="px-6 py-4">
           <BoardSettings />
@@ -47,52 +48,73 @@ export default function Index() {
       <aside className="relative z-10 w-[360px] shrink-0 border-l border-black/10 bg-surface flex flex-col shadow-[-4px_0_24px_rgba(0,0,0,0.02)] max-lg:hidden h-full">
         <StripController />
       </aside>
-
-      {/* Mobile Bottom Sheet (simplified) */}
       <MobileControls />
     </div>
   );
 }
 
-function MobileControls() {
-  const clearAllStrips = useBoardStore((s) => s.clearAllStrips);
+export default function Index() {
+  const { config } = useBoardStore();
+  const steps = [
+    { name: 'Design', children: <Designer /> },
+    { name: 'Cut Strips', children: <CutStrips /> },
+    { name: 'Glue Panel', children: <GluePanel /> },
+  ];
+
+  if (config.boardType === 'end') {
+    steps.push({ name: 'Cut Slices', children: <CutSlices /> });
+    steps.push({ name: 'Final Glue-up', children: <FinalGlueUp /> });
+  }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 left-0 right-0 z-20 lg:hidden">
-      <details className="group flex flex-col items-end w-full">
-        <summary className="inline-flex gap-1 bg-transparent px-4 py-0 mb-6 cursor-pointer transition">
-          <div className="inline-flex flex-col p-3 rounded-full bg-white border border-black/10 shadow-sm items-center gap-0.5 transition hover:bg-muted active:scale-95 transform">
-            <SlidersHorizontal size={20} />
-          </div>
-        </summary>
-        <div className="bg-white border-t border-border max-h-[70vh] overflow-y-auto py-4 space-y-2 w-screen flex-1">
-          <div className="px-4">
-            <div className="flex justify-between items-center">
-              <div className="inline-flex text-sm font-extrabold gap-1 items-center transition group z-20">
-                <img src="/logo.svg" alt="Cutting Board Designer" className="h-5 w-5" />
-                <span>Cutting Board Designer</span>
-              </div>
-              <Dialog>
-                <DialogTrigger>
-                  <Button variant="outline" size="xs">
-                    About
-                    <InfoIcon size={16} />
-                  </Button>
-                </DialogTrigger>
-                <About/>
-              </Dialog>
-            </div>
-            <div className="h-px bg-transparent my-2" />
-            <BoardSettings />
-          </div>
-          <div className="h-px bg-border" />
-          <StripController />
-          <div className="h-px bg-border" />
-          <div className="px-4">
-            <MetricsSummary />
-          </div>
-        </div>
-      </details>
+    <div className="h-svh w-full overflow-y-scroll">
+      <Stepper steps={steps} />
+      <FeedbackPopover/>
     </div>
+  );
+}
+
+function MobileControls() {
+  return (
+    <Drawer.Root direction="right">
+      <Drawer.Trigger className="inline-flex flex-col p-3 rounded-full bg-black/10 backdrop-blur-xl shadow-lg items-center gap-0.5 transition hover:bg-muted active:scale-95 transform absolute inset-x-0 bottom-8 left-auto right-20 z-20 lg:hidden w-12 h-12">
+        <SlidersHorizontal size={20} />
+      </Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+        <Drawer.Content
+          className="right-2 top-2 bottom-2 fixed outline-none flex z-50 w-[90%] max-w-[400px]"
+          // The gap between the edge of the screen and the drawer is 8px in this case.
+          style={{ '--initial-transform': 'calc(100% + 8px)' }}
+        >
+          <div className="h-full w-full grow flex flex-col rounded-[16px] bg-white overflow-y-auto py-4 space-y-2 flex-1">
+            <div className="w-full mx-auto">
+              <div className="px-4">
+                <div className="flex justify-between items-center">
+                  <div className="inline-flex text-sm font-extrabold gap-1 items-center transition group z-20">
+                    <img src="/logo.svg" alt="Cutting Board Designer" className="h-5 w-5" />
+                    <span>Cutting Board Designer</span>
+                  </div>
+                  <NavLink to="/about">
+                    <Button variant="outline" size="xs">
+                      About
+                      <InfoIcon size={16} />
+                    </Button>
+                  </NavLink>
+                </div>
+                <div className="h-px bg-transparent my-2" />
+                <BoardSettings />
+                </div>
+                <div className="h-px bg-border" />
+                <StripController />
+                <div className="h-px bg-border" />
+                <div className="px-4 mt-4">
+                  <MetricsSummary />
+                </div>
+            </div>
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

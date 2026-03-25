@@ -82,44 +82,8 @@ const BoardInfo = () => {
   ]
 
   return(
-    <div className="flex flex-col w-full mx-auto max-w-2xl my-8 rounded-md bg-background border border-black/10 shadow-sm">
-      <div className="p-4">
-        <div className="h-20 w-20">
-          <img width="64px" src={cuttingBoardTypes.edgeGrain.image} alt={cuttingBoardTypes.edgeGrain.name}/>
-        </div>
-        <h3 className="font-bold text-xl">{cuttingBoardTypes.edgeGrain.name}</h3>
-        <p>{cuttingBoardTypes.edgeGrain.description}</p>
-        <ul>
-          {cuttingBoardTypes.edgeGrain.properties.map((prop, i) => (
-            <li className="text-base py-1" key ={i}>
-              <p>
-                <strong>{prop.label}:&nbsp;</strong>
-                <span>{prop.value}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <hr/>
-      <div className="p-4">
-        <div className="h-20 w-20">
-          <img width="64px" src={cuttingBoardTypes.endGrain.image} alt={cuttingBoardTypes.endGrain.name}/>
-        </div>
-        <h3 className="font-bold text-xl">{cuttingBoardTypes.endGrain.name}</h3>
-        <p>{cuttingBoardTypes.endGrain.description}</p>
-        <ul>
-          {cuttingBoardTypes.endGrain.properties.map((prop, i) => (
-            <li className="text-base py-1" key ={i}>
-              <p>
-                <strong>{prop.label}:&nbsp;</strong>
-                <span>{prop.value}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <hr/>
-      <div className="">
+    <div className="flex flex-col w-full mx-auto my-8 rounded-md bg-background border border-black/10 shadow-sm">
+      <div className="border-b border-black/10">
         <button
           onClick={() => setOpen(!open)}
           className="px-4 py-4 font-bold text-lg flex items-center justify-between w-full transition hover:underline hover:bg-muted"
@@ -167,6 +131,41 @@ const BoardInfo = () => {
             )
           }
         </AnimatePresence>
+      </div>
+      <div className="p-4">
+        <div className="h-20 w-20">
+          <img width="64px" src={cuttingBoardTypes.edgeGrain.image} alt={cuttingBoardTypes.edgeGrain.name}/>
+        </div>
+        <h3 className="font-bold text-xl">{cuttingBoardTypes.edgeGrain.name}</h3>
+        <p>{cuttingBoardTypes.edgeGrain.description}</p>
+        <ul>
+          {cuttingBoardTypes.edgeGrain.properties.map((prop, i) => (
+            <li className="text-base py-1" key ={i}>
+              <p>
+                <strong>{prop.label}:&nbsp;</strong>
+                <span>{prop.value}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <hr/>
+      <div className="p-4">
+        <div className="h-20 w-20">
+          <img width="64px" src={cuttingBoardTypes.endGrain.image} alt={cuttingBoardTypes.endGrain.name}/>
+        </div>
+        <h3 className="font-bold text-xl">{cuttingBoardTypes.endGrain.name}</h3>
+        <p>{cuttingBoardTypes.endGrain.description}</p>
+        <ul>
+          {cuttingBoardTypes.endGrain.properties.map((prop, i) => (
+            <li className="text-base py-1" key ={i}>
+              <p>
+                <strong>{prop.label}:&nbsp;</strong>
+                <span>{prop.value}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   )

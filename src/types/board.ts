@@ -1,4 +1,4 @@
-export type GrainDirection = 'edge' | 'end';
+export type BoardType = 'edge' | 'end';
 
 export interface WoodSpecie {
   id: string;
@@ -18,6 +18,7 @@ export interface Strip {
 
 export interface BoardConfig {
   name: string;
+  boardType: BoardType;
   sourceBoardLength: number;
   sourceBoardThickness: number;
   endGrainThickness: number;

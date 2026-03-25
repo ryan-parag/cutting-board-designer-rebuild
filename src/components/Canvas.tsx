@@ -4,48 +4,93 @@ import { OrbitControls, Line, Text } from '@react-three/drei';
 import { useBoardStore } from '@/store/useBoardStore';
 import { getSpecieColor } from '@/data/species';
 import * as THREE from 'three';
-import { Tabs, TabsList, TabsTrigger, TabsContent} from '@/components/ui/tabs';
-import { Grid, Loader } from 'lucide-react';
+import { Grid, Loader, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from './ui/button';
-import { Slider } from './ui/slider';
-import BoardInfo from './BoardInfo';
-import FeedbackPopover from './FeedbackPopover';
 
 const BOARD_HEIGHT = 0.75; // visual thickness of the board in 3D units
 
 function CameraControls({ controlsRef }: { controlsRef: React.RefObject<any> }) {
   const [zoom, setZoom] = useState(100);
+  const animationFrameRef = useRef<number | null>(null);
+  const lastZoomRef = useRef(100);
 
-  const setCameraPosition = (pos: [number, number, number]) => {
+  // Monitor camera FOV changes to detect scroll wheel zoom
+  useEffect(() => {
+    const updateZoomFromCamera = () => {
+      if (controlsRef.current) {
+        const cam: THREE.PerspectiveCamera = controlsRef.current.object;
+        const currentZoom = Math.round(50 * (80 / cam.fov));
+        
+        // Only update state if zoom value has actually changed
+        if (currentZoom !== lastZoomRef.current) {
+          lastZoomRef.current = currentZoom;
+          setZoom(currentZoom);
+        }
+      }
+      animationFrameRef.current = requestAnimationFrame(updateZoomFromCamera);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(updateZoomFromCamera);
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, []);
+
+  const updateZoom = (newZoom: number) => {
+    const clampedZoom = Math.max(25, Math.min(200, newZoom));
+    lastZoomRef.current = clampedZoom;
+    setZoom(clampedZoom);
     if (controlsRef.current) {
-      controlsRef.current.object.position.set(...pos);
-      controlsRef.current.target.set(0, 0, 0);
-      controlsRef.current.update();
+      const cam: THREE.PerspectiveCamera = controlsRef.current.object;
+      cam.fov = 80 / (clampedZoom / 50);
+      cam.updateProjectionMatrix();
     }
   };
 
-  const handleZoomChange = (value: number[]) => {
-    const newZoom = value[0];
-    setZoom(newZoom);
-    if (controlsRef.current) {
-        const cam: THREE.PerspectiveCamera = controlsRef.current.object;
-        cam.fov = 80 / (newZoom / 50);
-        cam.updateProjectionMatrix();
-    }
+  const handleZoomOut = () => {
+    updateZoom(zoom - 10);
+  };
+
+  const handleZoomIn = () => {
+    updateZoom(zoom + 10);
+  };
+
+  const handleResetZoom = () => {
+    updateZoom(100);
   };
 
   return (
-    <div className="absolute bottom-8 lg:bottom-4 left-4 z-10 p-3 bg-background/50 backdrop-blur-md border border-black/10 rounded-lg shadow-xl flex flex-col gap-2 w-40">
-      <div className="grid grid-cols-2 gap-2">
-        <Button size="xs" variant="outline" onClick={() => setCameraPosition([0, 20, 0])}>Top</Button>
-        <Button size="xs" variant="outline" onClick={() => setCameraPosition([20, 0, 0])}>Side</Button>
-      </div>
-      <div className="flex flex-col items-center gap-1">
-          <div className="flex w-full items-center pb-1">
-            <label className="text-xs w-full">Zoom</label>
-            <span className="text-xs">{zoom.toFixed(0)}%</span>
-          </div>
-          <Slider defaultValue={[100]} min={25} max={200} step={1} onValueChange={handleZoomChange} />
+    <div className="absolute bottom-8 lg:bottom-6 left-4 z-10 p-0 bg-black/10 backdrop-blur-xl shadow-lg rounded-full flex flex-col gap-2 w-auto">
+      <div className="flex flex-col items-center gap-0">
+        <div className="flex w-full gap-0 items-center">
+          <Button
+            size="default"
+            variant="outline"
+            onClick={handleZoomOut}
+            className="flex-1 h-12 w-12 p-0 bg-transparent rounded-l-full rounded-r-none border-0"
+          >
+            <ZoomOut size={16} />
+          </Button>
+          <Button
+            size="default"
+            variant="outline"
+            onClick={handleResetZoom}
+            className="flex-1 h-12 w-auto px-2 bg-transparent rounded-none font-medium text-sm border-y-0 border-border border-x-1"
+          >
+            {zoom}%
+          </Button>
+          <Button
+            size="default"
+            variant="outline"
+            onClick={handleZoomIn}
+            className="flex-1 h-12 w-12 p-0 bg-transparent rounded-r-full rounded-l-none border-0"
+          >
+            <ZoomIn size={16} />
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -84,15 +129,7 @@ export function Canvas() {
 
   return (
     <div className="w-full h-full flex flex-col items-center gap-8 pt-4 relative">
-      <FeedbackPopover/>
-      <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full h-full flex flex-col items-center">
-        <TabsList size={1} className="shadow-sm border border-black/5">
-          <TabsTrigger value="edge">Edge-grain</TabsTrigger>
-          <TabsTrigger value="end">End-grain</TabsTrigger>
-          <TabsTrigger value="info">Info</TabsTrigger>
-        </TabsList>
-
-        <div className="h-[95%] w-full relative">
+        <div className="h-full w-full relative z-0">
           {isLoading && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-sm rounded-lg">
               <div className="flex flex-col items-center gap-3">
@@ -101,31 +138,32 @@ export function Canvas() {
               </div>
             </div>
           )}
-          <TabsContent value="edge" className="h-full w-full">
-            <div className="relative flex flex-col items-center gap-2 p-0 lg:p-4 w-full h-full">
-              <CameraControls controlsRef={edgeControlsRef} />
-              <div className="w-full h-full rounded-lg overflow-hidden" style={{ background: 'transparent' }}>
-                <R3FCanvas
-                  camera={{ position: [0, 8, 12], fov: 40 }}
-                  shadows
-                  gl={{ antialias: true, alpha: true }}
-                  style={{ background: 'transparent' }}
-                >
-                  <BoardScene
-                    strips={strips}
-                    boardLength={sourceBoardLength}
-                    totalWidth={totalWidth}
-                    height={BOARD_HEIGHT}
-                    selectedStripId={selectedStripId}
-                    thickness={sourceBoardThickness}
-                    controlsRef={edgeControlsRef}
-                  />
-                </R3FCanvas>
+          {
+            config.boardType === 'edge' ? (
+              <div className="h-full w-full">
+                <div className="relative flex flex-col items-center gap-2 p-0 lg:p-4 w-full h-full">
+                  <CameraControls controlsRef={edgeControlsRef} />
+                  <div className="w-full h-full rounded-lg overflow-hidden" style={{ background: 'transparent' }}>
+                    <R3FCanvas
+                      camera={{ position: [0, 8, 12], fov: 40 }}
+                      shadows
+                      gl={{ antialias: true, alpha: true }}
+                      style={{ background: 'transparent' }}
+                    >
+                      <BoardScene
+                        strips={strips}
+                        boardLength={sourceBoardLength}
+                        totalWidth={totalWidth}
+                        height={BOARD_HEIGHT}
+                        selectedStripId={selectedStripId}
+                        thickness={sourceBoardThickness}
+                        controlsRef={edgeControlsRef}
+                      />
+                    </R3FCanvas>
+                  </div>
+                </div>
               </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="end" className="h-full w-full">
+            ) : (
               <>
                 {numSlices > 0 && (
                   <div className="relative flex flex-col items-center gap-2 w-full h-full">
@@ -155,13 +193,9 @@ export function Canvas() {
                   </div>
                 )}
               </>
-          </TabsContent>
-          <TabsContent value="info" className="h-full w-full p-4">
-            <BoardInfo/>
-            <div className="h-12 bg-transparent"/>
-          </TabsContent>
+            )
+          }
         </div>
-      </Tabs>
     </div>
   );
 }

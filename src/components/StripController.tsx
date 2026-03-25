@@ -11,7 +11,7 @@ export function StripController() {
   const clearAllStrips = useBoardStore((s) => s.clearAllStrips);
 
   return (
-    <div className="space-y-1 h-full overflow-hidden flex flex-col">
+    <div className="space-y-1 h-auto md:h-full overflow-hidden flex flex-col">
       <header className="px-6 py-5 border-b border-border flex items-center justify-between">
         <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Strips ({strips.length})</h3>
         <Button
@@ -23,7 +23,7 @@ export function StripController() {
           Add
         </Button>
       </header>
-      <div className="flex-1 h-full overflow-y-auto px-4 py-4 mb-12 space-y-4">
+      <div className="md:flex-1 h-auto md:h-full overflow-y-auto px-4 py-4 mb-12 space-y-4">
         {strips.length === 0 && (
           <p className="text-xs text-muted-foreground py-4 text-center">No strips yet. Add one to start.</p>
         )}
@@ -32,7 +32,7 @@ export function StripController() {
           axis="y"
           values={strips}
           onReorder={reorderStrips}
-          className="space-y-1 h-full"
+          className="space-y-1 h-auto md:h-full"
         >
           {strips.map((strip) => (
             <StripItem
@@ -45,6 +45,7 @@ export function StripController() {
             />
           ))}
         </Reorder.Group>
+        <div className="h-4"/>
       </div>
       <footer className="px-6 py-5 border-t border-border">
         <Button
