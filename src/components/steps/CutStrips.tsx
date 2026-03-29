@@ -38,7 +38,7 @@ export function CutStrips() {
             </Card>
             <Card className="p-4">
               <p className="text-xs text-muted-foreground mb-1">Total Wood Needed</p>
-              <p className="text-xl font-bold">{metrics.totalBoardFeet.toFixed(1)} Board Feet</p>
+              <p className="text-xl font-bold">{metrics.totalBoardFeet.toFixed(1)} <span className="text-sm">Board Feet</span></p>
             </Card>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function CutStrips() {
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">Dimensions</p>
-                          <p className="font-mono font-semibold">
+                          <p className="text-sm font-mono font-semibold">
                             {group.width}" × {sourceBoardLength}" × {sourceBoardThickness}"
                           </p>
                         </div>
@@ -176,18 +176,18 @@ export function CutStrips() {
             {/* Panel Overview */}
             <Card className="p-6 bg-gradient-to-br from-green/5 to-green/10 border-green/20">
               <h2 className="text-lg font-semibold mb-4">Resulting Panel</h2>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Panel Width</p>
-                  <p className="text-2xl font-bold">{metrics.boardWidth.toFixed(1)}"</p>
+                  <p className="text-xl md:text-2xl font-bold">{metrics.boardWidth.toFixed(1)}"</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Panel Length</p>
-                  <p className="text-2xl font-bold">{sourceBoardLength}"</p>
+                  <p className="text-xl md:text-2xl font-bold">{sourceBoardLength}"</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Panel Thickness</p>
-                  <p className="text-2xl font-bold">{sourceBoardThickness}"</p>
+                  <p className="text-xl md:text-2xl font-bold">{sourceBoardThickness}"</p>
                 </div>
               </div>
             </Card>

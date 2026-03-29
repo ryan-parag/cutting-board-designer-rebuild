@@ -1,7 +1,7 @@
 import { useBoardStore } from '@/store/useBoardStore';
 import { Button } from './ui/button';
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
 export interface Step {
   name: string;
@@ -49,15 +49,27 @@ export function Stepper({ steps }: StepperProps) {
           </div>
         </div>
         <div className="absolute right-2">
-          {currentStep < steps.length - 1 && (
-            <Button
-              onClick={() => setCurrentStep(currentStep + 1)}
-              size="icon"
-              className="rounded-full"
-            >
-              <ChevronRight/>
-            </Button>
-          )}
+          {
+          currentStep < steps.length - 1 ? (
+              <Button
+                onClick={() => setCurrentStep(currentStep + 1)}
+                size="icon"
+                className="rounded-full"
+              >
+                <ChevronRight/>
+              </Button>
+            )
+            :
+            (
+              <Button
+                onClick={() => setCurrentStep(0)}
+                size="icon"
+                className="rounded-full bg-transparent text-black hover:bg-black/10 hover:text-black"
+              >
+                <RotateCcw/>
+              </Button>
+            )
+          }
         </div>
       </header>
       <div className="flex-1">{step.children}</div>

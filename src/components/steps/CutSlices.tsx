@@ -66,7 +66,8 @@ export function CutSlices() {
                   height={BOARD_HEIGHT}
                   thickness={config.sourceBoardThickness}
                   controlsRef={controlsRef}
-                  gap={0.25} // Add a gap to visualize the cut lines
+                  gap={1} // Add a gap to visualize the cut lines
+                  showDimensions={false} // Remove dimensions for step 4
                 />
               </R3FCanvas>
             </div>
@@ -76,17 +77,17 @@ export function CutSlices() {
           {/* Right: Content */}
           <div className="space-y-6">
             {/* Cutting Plan */}
-            <Card className="p-6 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-              <h2 className="text-lg font-semibold mb-4">Cut Plan</h2>
+            <Card className="p-6 bg-gradient-to-b from-zinc-700 to-zinc-800 text-white">
+              <h2 className="text-lg font-semibold mb-2">Cut Plan</h2>
               <div className="space-y-3">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-2">Starting from one end of your edge-grain panel:</p>
-                  <div className="font-mono text-sm bg-white/50 p-3 rounded">
+                  <p className="text-sm text-white/70 mb-2">Starting from one end of your edge-grain panel:</p>
+                  <div className="font-mono text-sm bg-black/50 p-3 rounded">
                     <p>Panel Length: {sourceBoardLength}"</p>
                     <p>First cut: {endGrainThickness}" + {kerf}" (kerf) = {(endGrainThickness + kerf).toFixed(2)}"</p>
                     <p>Repeat × {metrics.endGrainSlices} times</p>
                     <p className="pt-2 border-t border-black/10 mt-2">Total used: {usableLength.toFixed(2)}"</p>
-                    <p className="text-muted-foreground">Leftover scrap: {metrics.fractionalLeftover.toFixed(2)}"</p>
+                    <p className="text-white/70">Leftover scrap: {metrics.fractionalLeftover.toFixed(2)}"</p>
                   </div>
                 </div>
               </div>
@@ -96,18 +97,18 @@ export function CutSlices() {
             <div>
               <h2 className="text-xl font-semibold mb-4">Each Slice Dimensions</h2>
               <Card className="p-6 space-y-4">
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Thickness</p>
-                    <p className="text-2xl font-bold">{endGrainThickness}"</p>
+                    <p className="text-xl md:text-2xl font-bold">{endGrainThickness}"</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Width</p>
-                    <p className="text-2xl font-bold">{metrics.boardWidth.toFixed(1)}"</p>
+                    <p className="text-xl md:text-2xl font-bold">{metrics.boardWidth.toFixed(1)}"</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Height</p>
-                    <p className="text-2xl font-bold">{config.sourceBoardThickness}"</p>
+                    <p className="text-xl md:text-2xl font-bold">{config.sourceBoardThickness}"</p>
                   </div>
                 </div>
                 <Alert>

@@ -292,15 +292,17 @@ export interface EndGrainSceneProps {
   controlsRef: React.RefObject<any>;
   gap?: number;
 }
-
-export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef, gap = 0 }: EndGrainSceneProps) {
+export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef, gap = 0, showDimensions = true }: EndGrainSceneProps) {
   const maxDim = Math.max(endBoardLength, totalWidth);
   const scale = 8 / maxDim;
 
   const scaledThickness = sourceBoardThickness * scale;
   const scaledTotalWidth = totalWidth * scale;
   const scaledEndBoardLength = endBoardLength * scale;
-  const scaledHeight = height * scale * 2;
+  // The height is scaled by 2 to make it more visible in the 3D view.
+  // This is a visual adjustment and doesn't represent actual board thickness.
+  // The actual thickness is passed to the Dimensions component.
+  const scaledHeight = height * scale * 2; 
   const scaledGap = gap * scale;
 
   const meshes = useMemo(() => {
@@ -343,14 +345,16 @@ export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrai
           <WoodStrip key={m.key} id={m.key} {...m} selected={false} grainType='end' />
         ))}
       </group>
-      <Dimensions
-        scaledLength={scaledEndBoardLength}
-        scaledWidth={scaledTotalWidth}
-        scaledHeight={scaledHeight}
-        length={endBoardLength}
-        width={totalWidth}
-        thickness={thickness}
-      />
+      {showDimensions && (
+        <Dimensions
+          scaledLength={gap > 0 ? scaledThickness : scaledEndBoardLength}
+          scaledWidth={scaledTotalWidth}
+          scaledHeight={scaledHeight}
+          length={gap > 0 ? sourceBoardThickness : endBoardLength}
+          width={totalWidth}
+          thickness={gap > 0 ? endGrainThickness : thickness}
+        />
+      )}
     </>
   );
 }
