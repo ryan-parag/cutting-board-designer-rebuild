@@ -7,9 +7,9 @@ import * as THREE from 'three';
 import { Grid, Loader, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from './ui/button';
 
-const BOARD_HEIGHT = 0.75; // visual thickness of the board in 3D units
+export const BOARD_HEIGHT = 0.75; // visual thickness of the board in 3D units
 
-function CameraControls({ controlsRef }: { controlsRef: React.RefObject<any> }) {
+export function CameraControls({ controlsRef }: { controlsRef: React.RefObject<any> }) {
   const [zoom, setZoom] = useState(100);
   const animationFrameRef = useRef<number | null>(null);
   const lastZoomRef = useRef(100);
@@ -78,7 +78,7 @@ function CameraControls({ controlsRef }: { controlsRef: React.RefObject<any> }) 
             size="default"
             variant="outline"
             onClick={handleResetZoom}
-            className="flex-1 h-12 w-auto px-2 bg-transparent rounded-none font-medium text-sm border-y-0 border-border border-x-1"
+            className="flex-1 h-12 w-auto px-2 bg-transparent rounded-none font-medium text-sm border-y-0 border-border border-x-1 min-w-16"
           >
             {zoom}%
           </Button>
@@ -200,7 +200,7 @@ export function Canvas() {
   );
 }
 
-function Lighting() {
+export function Lighting() {
   return (
     <>
       <ambientLight intensity={0.5} />
@@ -216,7 +216,7 @@ function Lighting() {
   );
 }
 
-interface BoardSceneProps {
+export interface BoardSceneProps {
   strips: { id: string; specieId: string; width: number }[];
   boardLength: number;
   totalWidth: number;
@@ -226,7 +226,7 @@ interface BoardSceneProps {
   controlsRef: React.RefObject<any>;
 }
 
-function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, thickness, controlsRef }: BoardSceneProps) {
+export function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, thickness, controlsRef }: BoardSceneProps) {
   // Normalize so the board fits nicely in view
   const maxDim = Math.max(boardLength, totalWidth);
   const scale = 8 / maxDim;
@@ -278,7 +278,7 @@ function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, 
   );
 }
 
-interface EndGrainSceneProps {
+export interface EndGrainSceneProps {
   strips: { id: string; specieId: string; width: number }[];
   numSlices: number;
   sourceBoardThickness: number;
@@ -290,9 +290,10 @@ interface EndGrainSceneProps {
   height: number;
   thickness: number;
   controlsRef: React.RefObject<any>;
+  gap?: number;
 }
 
-function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef }: EndGrainSceneProps) {
+export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef, gap = 0 }: EndGrainSceneProps) {
   const maxDim = Math.max(endBoardLength, totalWidth);
   const scale = 8 / maxDim;
 
@@ -300,12 +301,14 @@ function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickn
   const scaledTotalWidth = totalWidth * scale;
   const scaledEndBoardLength = endBoardLength * scale;
   const scaledHeight = height * scale * 2;
+  const scaledGap = gap * scale;
 
   const meshes = useMemo(() => {
     const result: { key: string; x: number; y: number; z: number; w: number; h: number; d: number; color: string }[] = [];
 
     for (let sliceIdx = 0; sliceIdx < numSlices; sliceIdx++) {
-      const xOffset = -endBoardLength * scale / 2 + sliceIdx * scaledThickness + scaledThickness / 2;
+      const totalLength = numSlices * scaledThickness + (numSlices - 1) * scaledGap;
+      const xOffset = -totalLength / 2 + sliceIdx * (scaledThickness + scaledGap) + scaledThickness / 2;
 
       let sliceStrips = [...strips];
       if ((rotateEveryOther || flipEveryOther) && sliceIdx % 2 === 1) {
@@ -329,7 +332,7 @@ function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickn
       }
     }
     return result;
-  }, [strips, numSlices, sourceBoardThickness, endBoardLength, totalWidth, scale, scaledThickness, scaledTotalWidth, flipEveryOther, rotateEveryOther, height, scaledEndBoardLength, scaledHeight]);
+  }, [strips, numSlices, sourceBoardThickness, endBoardLength, totalWidth, scale, scaledThickness, scaledTotalWidth, flipEveryOther, rotateEveryOther, height, scaledEndBoardLength, scaledHeight, scaledGap]);
 
   return (
     <>
@@ -352,7 +355,7 @@ function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickn
   );
 }
 
-function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, width, thickness }: { scaledLength: number, scaledWidth: number, scaledHeight: number, length: number, width: number, thickness: number }) {
+export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, width, thickness }: { scaledLength: number, scaledWidth: number, scaledHeight: number, length: number, width: number, thickness: number }) {
     const textProps = {
       color: "black",
       fontSize: 0.35,
@@ -403,7 +406,7 @@ function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, width, th
 }
 
 
-interface WoodStripProps {
+export interface WoodStripProps {
   id: string;
   x: number;
   y: number;
@@ -416,7 +419,7 @@ interface WoodStripProps {
   grainType: 'edge' | 'end';
 }
 
-function WoodStrip({ x, y, z, w, h, d, color, selected, grainType }: WoodStripProps) {
+export function WoodStrip({ x, y, z, w, h, d, color, selected, grainType }: WoodStripProps) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   const material = useMemo(() => {
