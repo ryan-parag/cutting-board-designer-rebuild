@@ -30,7 +30,7 @@ export function CutStrips() {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <Card className="p-4">
               <p className="text-xs text-muted-foreground mb-1">Length</p>
-              <p className="text-xl font-bold">{sourceBoardLength}</p>
+              <p className="text-xl font-bold">{sourceBoardLength}"</p>
             </Card>
             <Card className="p-4">
               <p className="text-xs text-muted-foreground mb-1">Thickness</p>
