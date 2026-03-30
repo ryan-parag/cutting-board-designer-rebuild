@@ -7,12 +7,11 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import About from "./pages/About.tsx";
 import Info from "./pages/Info.tsx";
+import ReactGA from "react-ga4";
 
 const queryClient = new QueryClient();
 
-const analyticsConfig = {
-  measurementId: import.meta.env.G_ANALYTICS_ID,
-};
+ReactGA.initialize(import.meta.env.G_ANALYTICS_ID);
 
 const App = () => (
     <QueryClientProvider client={queryClient}>

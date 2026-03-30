@@ -37,15 +37,14 @@ export function Stepper({ steps }: StepperProps) {
             className="flex items-center gap-1"
           >
             <span className="text-base">{currentStep + 1} / {steps.length}</span>
-            {steps.map((s, i) => (
-              <>
-                {i === currentStep && (
-                  <React.Fragment key={s.name}>
-                    <span className="text-base font-bold ml-1">{s.name}</span>
-                  </React.Fragment>
-                )}
-              </>
-          ))}
+            {steps.map((s, i) => {
+              i === currentStep && (
+                <React.Fragment key={s.name}>
+                  <span className="text-base font-bold ml-1">{s.name}</span>
+                </React.Fragment>
+              )
+            }
+          )}
           </div>
         </div>
         <div className="absolute right-2">
