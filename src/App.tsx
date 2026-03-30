@@ -11,9 +11,10 @@ import ReactGA from "react-ga4";
 
 const queryClient = new QueryClient();
 
-ReactGA.initialize(import.meta.env.G_ANALYTICS_ID);
+ReactGA.initialize(import.meta.env.VITE_G_ANALYTICS_ID);
 
-const App = () => (
+const App = () => {
+  return(
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
@@ -28,6 +29,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
-);
+  )
+};
 
 export default App;
