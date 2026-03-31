@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { signUp, signIn, signOut } from '@/supabase';
+import { signUp, signIn, signOut, resetPasswordForEmail } from '@/supabase';
 import { useBoardStore } from '@/store/useBoardStore';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { getUserDesigns } from '@/services/designService';
-import { User as UserIcon, LogOut, FolderOpen } from 'lucide-react';
+import { User as UserIcon, LogOut, FolderOpen, ArrowLeft, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 
@@ -142,7 +142,8 @@ function LoggedOutView({
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
+  const [resetSent, setResetSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,9 +158,13 @@ function LoggedOutView({
         // Optionally auto-sign in after signup
         const { error: signInError } = await signIn(email, password);
         if (signInError) throw signInError;
-      } else {
+      } else if (mode === 'signin') {
         const { error } = await signIn(email, password);
         if (error) throw error;
+      } else if (mode === 'reset') {
+        const { error } = await resetPasswordForEmail(email);
+        if (error) throw error;
+        setResetSent(true);
       }
 
       setEmail('');
@@ -173,11 +178,66 @@ function LoggedOutView({
     }
   };
 
+  // Show success message for password reset
+  if (mode === 'reset' && resetSent) {
+    return (
+      <div className="space-y-4 p-4">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setMode('signin');
+              setResetSent(false);
+              setEmail('');
+            }}
+            className="h-8 w-8 p-0"
+          >
+            <ArrowLeft size={16} />
+          </Button>
+          <h3 className="font-semibold text-sm flex-1">Check Your Email</h3>
+        </div>
+
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <div className="flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+              <Check size={24} className="text-green-600" />
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-zinc-950">Link sent successfully</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              We've sent a password reset link to <strong>{email}</strong>
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Click the link in the email to reset your password. If you don't see it, check your spam folder.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 p-4">
-      <h3 className="font-semibold text-sm">
-        {mode === 'signin' ? 'Sign In' : 'Create Account'}
-      </h3>
+      {mode === 'reset' && (
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setMode('signin')}
+            className="h-8 w-8 p-0"
+          >
+            <ArrowLeft size={16} />
+          </Button>
+          <h3 className="font-semibold text-sm flex-1">Reset Password</h3>
+        </div>
+      )}
+      {mode !== 'reset' && (
+        <h3 className="font-semibold text-sm">
+          {mode === 'signin' ? 'Sign In' : 'Create Account'}
+        </h3>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <Input
@@ -189,14 +249,16 @@ function LoggedOutView({
           required
         />
 
-        <Input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={isLoading}
-          required
-        />
+        {mode !== 'reset' && (
+          <Input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
+            required
+          />
+        )}
 
         {error && (
           <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
@@ -206,7 +268,7 @@ function LoggedOutView({
 
         <Button
           type="submit"
-          disabled={isLoading || !email || !password}
+          disabled={isLoading || !email || (mode !== 'reset' && !password)}
           className="w-full"
           size="sm"
         >
@@ -214,25 +276,40 @@ function LoggedOutView({
             ? 'Loading...'
             : mode === 'signin'
               ? 'Sign In'
-              : 'Create Account'}
+              : mode === 'signup'
+                ? 'Create Account'
+                : 'Send Reset Link'}
         </Button>
       </form>
 
       <div className="text-center text-xs">
         {mode === 'signin' ? (
-          <>
-            Don't have an account?{' '}
-            <Button
-              variant='link'
-              size="xs"
-              disabled={isLoading}
-              onClick={() => setMode('signup')}
-              className="-ml-1"
-            >
-              Sign up
-            </Button>
-          </>
-        ) : (
+          <div className="space-y-2">
+            <div>
+              Don't have an account?{' '}
+              <Button
+                variant='link'
+                size="xs"
+                disabled={isLoading}
+                onClick={() => setMode('signup')}
+                className="-ml-1"
+              >
+                Sign up
+              </Button>
+            </div>
+            <div>
+              <Button
+                variant='link'
+                size="xs"
+                disabled={isLoading}
+                onClick={() => setMode('reset')}
+                className="-ml-1"
+              >
+                Forgot password?
+              </Button>
+            </div>
+          </div>
+        ) : mode === 'signup' ? (
           <>
             Already have an account?{' '}
             <Button
@@ -245,7 +322,7 @@ function LoggedOutView({
               Sign in
             </Button>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );

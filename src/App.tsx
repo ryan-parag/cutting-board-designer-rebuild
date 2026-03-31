@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound.tsx";
 import About from "./pages/About.tsx";
 import Info from "./pages/Info.tsx";
 import MyDesigns from "./pages/MyDesigns.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 import ReactGA from "react-ga4";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => {
             <Route path="/info" element={<Info />} />
             <Route path="/about" element={<About />} />
             <Route path="/my-designs" element={<MyDesigns />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
