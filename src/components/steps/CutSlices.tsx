@@ -2,12 +2,15 @@ import { useRef } from 'react';
 import { useBoardStore } from '@/store/useBoardStore';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, LayoutGrid } from 'lucide-react';
 import { Canvas as R3FCanvas } from '@react-three/fiber';
 import { EndGrainScene, CameraControls, BOARD_HEIGHT } from '@/components/Canvas';
+import { AuthButton } from '../AuthButton';
+import { NavLink } from '../NavLink';
+import { Button } from '../ui/button';
 
 export function CutSlices() {
-  const { config, metrics } = useBoardStore();
+  const { config, metrics, user } = useBoardStore();
   const { sourceBoardLength, endGrainThickness, kerf } = config;
   const totalKerf = metrics.endGrainSlices * kerf;
   const usableLength = metrics.endGrainSlices * endGrainThickness;
@@ -17,6 +20,18 @@ export function CutSlices() {
   return (
     <div className="w-full pt-24 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        <div className="absolute top-7 right-6 z-50 inline-flex items-center gap-2">
+          {
+            user && (
+              <NavLink to="/my-designs">
+                <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+                  <LayoutGrid size={16} />
+                </Button>
+              </NavLink>
+            )
+          }
+          <AuthButton/>
+        </div>
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold mb-2">Step 4: Cut Slices</h1>
           <p className="text-muted-foreground">Cross-cut your edge-grain panel into slices for end-grain assembly.</p>

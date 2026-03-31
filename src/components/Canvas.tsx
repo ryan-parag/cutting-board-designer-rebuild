@@ -97,7 +97,7 @@ export function CameraControls({ controlsRef }: { controlsRef: React.RefObject<a
 }
 
 export function Canvas() {
-  const { config, selectedStripId } = useBoardStore();
+  const { config, selectedStripId, unitSystem } = useBoardStore();
   const { strips, sourceBoardLength, sourceBoardThickness, endGrainThickness, kerf, flipEveryOther, rotateEveryOther } = config;
 
   const edgeControlsRef = useRef<any>();
@@ -158,6 +158,7 @@ export function Canvas() {
                         selectedStripId={selectedStripId}
                         thickness={sourceBoardThickness}
                         controlsRef={edgeControlsRef}
+                        unitSystem={unitSystem}
                       />
                     </R3FCanvas>
                   </div>
@@ -187,6 +188,7 @@ export function Canvas() {
                           height={BOARD_HEIGHT}
                           thickness={sourceBoardThickness}
                           controlsRef={endControlsRef}
+                          unitSystem={unitSystem}
                         />
                       </R3FCanvas>
                     </div>
@@ -224,9 +226,10 @@ export interface BoardSceneProps {
   selectedStripId: string | null;
   thickness: number;
   controlsRef: React.RefObject<any>;
+  unitSystem?: 'imperial' | 'metric';
 }
 
-export function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, thickness, controlsRef }: BoardSceneProps) {
+export function BoardScene({ strips, boardLength, totalWidth, height, selectedStripId, thickness, controlsRef, unitSystem = 'imperial' }: BoardSceneProps) {
   // Normalize so the board fits nicely in view
   const maxDim = Math.max(boardLength, totalWidth);
   const scale = 8 / maxDim;
@@ -273,6 +276,7 @@ export function BoardScene({ strips, boardLength, totalWidth, height, selectedSt
         length={boardLength}
         width={totalWidth}
         thickness={thickness}
+        unitSystem={unitSystem}
       />
     </>
   );
@@ -291,8 +295,10 @@ export interface EndGrainSceneProps {
   thickness: number;
   controlsRef: React.RefObject<any>;
   gap?: number;
+  showDimensions?: boolean;
+  unitSystem?: 'imperial' | 'metric';
 }
-export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef, gap = 0, showDimensions = true }: EndGrainSceneProps) {
+export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrainThickness, totalWidth, endBoardLength, flipEveryOther, rotateEveryOther, height, thickness, controlsRef, gap = 0, showDimensions = true, unitSystem = 'imperial' }: EndGrainSceneProps) {
   const maxDim = Math.max(endBoardLength, totalWidth);
   const scale = 8 / maxDim;
 
@@ -353,13 +359,14 @@ export function EndGrainScene({ strips, numSlices, sourceBoardThickness, endGrai
           length={gap > 0 ? sourceBoardThickness : endBoardLength}
           width={totalWidth}
           thickness={gap > 0 ? endGrainThickness : thickness}
+          unitSystem={unitSystem}
         />
       )}
     </>
   );
 }
 
-export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, width, thickness }: { scaledLength: number, scaledWidth: number, scaledHeight: number, length: number, width: number, thickness: number }) {
+export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, width, thickness, unitSystem = 'imperial' }: { scaledLength: number, scaledWidth: number, scaledHeight: number, length: number, width: number, thickness: number, unitSystem?: 'imperial' | 'metric' }) {
     const textProps = {
       color: "black",
       fontSize: 0.35,
@@ -374,6 +381,12 @@ export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, wi
     const offset = 1; // offset from the board
     const tickSize = 0.2;
 
+    // Convert values and get units
+    const lengthValue = unitSystem === 'metric' ? parseFloat((length * 25.4).toFixed(2)) : length;
+    const widthValue = unitSystem === 'metric' ? parseFloat((width * 25.4).toFixed(2)) : width;
+    const thicknessValue = unitSystem === 'metric' ? parseFloat((thickness * 25.4).toFixed(2)) : thickness;
+    const unitLabel = unitSystem === 'metric' ? 'mm' : '"';
+
     return (
         <group>
             {/* Length Dimension */}
@@ -382,7 +395,7 @@ export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, wi
                 <Line points={[[-scaledLength/2,0,-tickSize], [-scaledLength/2,0,tickSize]]} {...lineProps} />
                 <Line points={[[scaledLength/2,0,-tickSize], [scaledLength/2,0,tickSize]]} {...lineProps} />
                 <Text position={[0, 0.5, 0]} rotation={[-Math.PI/2, 0, 0]} {...textProps}>
-                    {`${length.toFixed(2)}"`}
+                    {`${lengthValue.toFixed(2)}${unitLabel}`}
                 </Text>
             </group>
 
@@ -392,7 +405,7 @@ export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, wi
                 <Line points={[[-scaledWidth/2,0,-tickSize], [-scaledWidth/2,0,tickSize]]} {...lineProps} />
                 <Line points={[[scaledWidth/2,0,-tickSize], [scaledWidth/2,0,tickSize]]} {...lineProps} />
                  <Text position={[0, 0.5, 0]} rotation={[-Math.PI/2, 0, 0]} {...textProps}>
-                    {`${width.toFixed(2)}"`}
+                    {`${widthValue.toFixed(2)}${unitLabel}`}
                 </Text>
             </group>
 
@@ -402,7 +415,7 @@ export function Dimensions({ scaledLength, scaledWidth, scaledHeight, length, wi
                 <Line points={[[-tickSize, -scaledHeight/2, 0], [tickSize, -scaledHeight/2, 0]]} {...lineProps} />
                 <Line points={[[-tickSize, scaledHeight/2, 0], [tickSize, scaledHeight/2, 0]]} {...lineProps} />
                 <Text position={[-0.5, 0, 0]} rotation={[0,0,0]} {...textProps} anchorX="right">
-                    {`${thickness.toFixed(2)}"`}
+                    {`${thicknessValue.toFixed(2)}${unitLabel}`}
                 </Text>
             </group>
         </group>

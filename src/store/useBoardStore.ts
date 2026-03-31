@@ -2,9 +2,26 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { BoardConfig, BoardMetrics, Strip, BoardType } from '@/types/board';
 import { DEFAULT_SPECIES, getSpecieById } from '@/data/species';
+import { saveDesignToSupabase } from '@/services/designService';
 
 function generateId() {
   return Math.random().toString(36).substring(2, 9);
+}
+
+function generateDesignName(config: BoardConfig): string {
+  // Get unique species in order
+  const uniqueSpecies = Array.from(
+    new Map(config.strips.map((s) => [s.specieId, getSpecieById(s.specieId)])).values()
+  )
+    .filter((s) => s !== undefined)
+    .map((s) => s!.name);
+
+  const speciesString = uniqueSpecies.length > 0 ? uniqueSpecies.join(', ') : 'Wood';
+  const width = config.sourceBoardLength.toFixed(2);
+  const height = config.sourceBoardThickness.toFixed(2);
+  const length = (config.sourceBoardLength * config.sourceBoardThickness).toFixed(2);
+  
+  return `${speciesString} - ${width}" × ${height}" × ${length}"`;
 }
 
 function calculateMetrics(config: BoardConfig): BoardMetrics {
@@ -68,6 +85,9 @@ interface BoardStore {
   metrics: BoardMetrics;
   selectedStripId: string | null;
   currentStep: number;
+  unitSystem: 'imperial' | 'metric';
+  user: any | null;
+  isAuthLoading: boolean;
 
   setCurrentStep: (v: number) => void;
   setBoardType: (v: BoardType) => void;
@@ -84,11 +104,17 @@ interface BoardStore {
   selectStrip: (id: string | null) => void;
   clearAllStrips: () => void;
   loadPreset: (strips: Strip[]) => void;
+  resetBoard: () => void;
+  loadConfig: (config: BoardConfig, unitSystem: 'imperial' | 'metric') => void;
+  setUnitSystem: (v: 'imperial' | 'metric') => void;
+  setUser: (user: any | null) => void;
+  setIsAuthLoading: (v: boolean) => void;
+  saveDesign: (name?: string) => Promise<void>;
 }
 
 
 const DEFAULT_CONFIG: BoardConfig = {
-  name: 'My Cutting Board',
+  name: '', // Will be auto-generated
   boardType: 'edge',
   sourceBoardLength: 20,
   sourceBoardThickness: 1.2,
@@ -99,19 +125,32 @@ const DEFAULT_CONFIG: BoardConfig = {
   strips: DEFAULT_STRIPS,
 };
 
+// Generate the default name after strips are initialized
+DEFAULT_CONFIG.name = generateDesignName(DEFAULT_CONFIG);
+
 export const useBoardStore = create<BoardStore>()(
   persist(
     (set) => {
-      const recalc = (config: BoardConfig) => ({
-        config,
-        metrics: calculateMetrics(config),
-      });
+      const recalc = (config: BoardConfig) => {
+        // Auto-generate name based on species and dimensions
+        const updatedConfig = {
+          ...config,
+          name: generateDesignName(config),
+        };
+        return {
+          config: updatedConfig,
+          metrics: calculateMetrics(updatedConfig),
+        };
+      };
 
       return {
         config: DEFAULT_CONFIG,
         metrics: calculateMetrics(DEFAULT_CONFIG),
         selectedStripId: null,
         currentStep: 0,
+        unitSystem: 'imperial',
+        user: null,
+        isAuthLoading: true,
 
         setCurrentStep: (v) => set({ currentStep: v }),
         setBoardType: (v) => set((s) => recalc({ ...s.config, boardType: v })),
@@ -149,6 +188,72 @@ export const useBoardStore = create<BoardStore>()(
           set((s) => recalc({ ...s.config, strips: [] })),
         loadPreset: (strips) =>
           set((s) => recalc({ ...s.config, strips })),
+        resetBoard: () => {
+          const freshConfig = {
+            name: '',
+            boardType: 'edge' as BoardType,
+            sourceBoardLength: 20,
+            sourceBoardThickness: 1.2,
+            endGrainThickness: 1.5,
+            kerf: 0.125,
+            flipEveryOther: false,
+            rotateEveryOther: true,
+            strips: DEFAULT_STRIPS.map(strip => ({ ...strip, id: generateId() })),
+          };
+          set(recalc(freshConfig));
+          set({ selectedStripId: null, currentStep: 0 });
+        },
+        loadConfig: (config, unitSystem) => {
+          set(recalc(config));
+          set({ unitSystem, selectedStripId: null, currentStep: 0 });
+        },
+        setUnitSystem: (v) => set({ unitSystem: v }),
+        setUser: (user) => set({ user }),
+        setIsAuthLoading: (v) => set({ isAuthLoading: v }),
+        saveDesign: async (name?: string) => {
+          const state = useBoardStore.getState();
+          const designName = name || state.config.name;
+
+          // Save to localStorage as backup (works offline)
+          const designData = {
+            name: designName,
+            config: state.config,
+            metrics: state.metrics,
+            unitSystem: state.unitSystem,
+            savedAt: new Date().toISOString(),
+          };
+
+          const savedDesigns = JSON.parse(
+            localStorage.getItem('cbdjs-saved-designs') || '[]'
+          );
+          const existingIndex = savedDesigns.findIndex(
+            (d: any) => d.name === designName
+          );
+
+          if (existingIndex >= 0) {
+            savedDesigns[existingIndex] = designData;
+          } else {
+            savedDesigns.push(designData);
+          }
+
+          localStorage.setItem('cbdjs-saved-designs', JSON.stringify(savedDesigns));
+
+          // Save to Supabase if user is logged in
+          if (state.user) {
+            try {
+              await saveDesignToSupabase(
+                designName,
+                state.config,
+                state.metrics,
+                state.unitSystem
+              );
+            } catch (error) {
+              console.error('Failed to save design to Supabase:', error);
+              // Design is still saved to localStorage, so don't throw
+              throw error;
+            }
+          }
+        },
       };
     },
     {

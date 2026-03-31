@@ -5,10 +5,14 @@ import { Badge } from '@/components/ui/badge';
 import { getSpecieById, getSpecieColor } from '@/data/species';
 import { Canvas as R3FCanvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { AuthButton } from '../AuthButton';
+import { NavLink } from '../NavLink';
+import { Button } from '../ui/button';
+import { LayoutGrid } from 'lucide-react';
 import { Lighting, WoodStrip, CameraControls, BOARD_HEIGHT } from '@/components/Canvas';
 
 export function CutStrips() {
-  const { config, metrics } = useBoardStore();
+  const { config, metrics, user } = useBoardStore();
   const { strips, sourceBoardLength, sourceBoardThickness, kerf } = config;
   const controlsRef = useRef<any>();
   const totalWidth = strips.reduce((sum, s) => sum + s.width, 0);
@@ -18,6 +22,18 @@ export function CutStrips() {
   return (
     <div className="w-full pt-24 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        <div className="absolute top-7 right-6 z-50 inline-flex items-center gap-2">
+          {
+            user && (
+              <NavLink to="/my-designs">
+                <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+                  <LayoutGrid size={16} />
+                </Button>
+              </NavLink>
+            )
+          }
+          <AuthButton/>
+        </div>
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold mb-2">Step 2: Cut Strips</h1>
           <p className="text-muted-foreground">Cut individual strips from your source board(s) according to the specifications below.</p>

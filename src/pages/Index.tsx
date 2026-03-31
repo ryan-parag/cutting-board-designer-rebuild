@@ -3,7 +3,7 @@ import { BoardSettings } from '@/components/BoardSettings';
 import { StripController } from '@/components/StripController';
 import { MetricsSummary } from '@/components/MetricsSummary';
 import { useBoardStore } from '@/store/useBoardStore';
-import { SlidersHorizontal, InfoIcon } from 'lucide-react';
+import { SlidersHorizontal, InfoIcon, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FeedbackPopover from '@/components/FeedbackPopover';
 import { Stepper } from '@/components/Stepper';
@@ -13,20 +13,24 @@ import { CutSlices } from '@/components/steps/CutSlices';
 import { FinalGlueUp } from '@/components/steps/FinalGlueUp';
 import { NavLink } from '@/components/NavLink';
 import { Drawer } from 'vaul';
+import { AuthButton } from '@/components/AuthButton';
 
 function Designer() {
   return (
     <div className="flex h-screen w-full overflow-hidden">
       {/* Configuration Sidebar */}
       <aside className="relative z-10 w-[360px] shrink-0 border-r border-black/10 bg-surface flex flex-col shadow-[-4px_0_24px_rgba(0,0,0,0.02)] max-lg:hidden">
-        <header className="flex items-center gap-2 px-6 py-5 border-b border-border">
+        <header className="flex items-center gap-1 px-6 py-5 border-b border-border">
           <img src="/logo.svg" alt="Cutting Board Designer" className="h-6 w-6" />
           <h1 className="flex-1 text-base text-zinc-950 font-extrabold text-muted-foreground">
             Cutting Board Designer
           </h1>
           <NavLink to="/about">
-            <InfoIcon size={16} />
+            <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+              <InfoIcon size={16} />
+            </Button>
           </NavLink>
+          <AuthButton/>
         </header>
         <div className="px-6 py-4">
           <BoardSettings />
@@ -95,12 +99,14 @@ function MobileControls() {
                     <img src="/logo.svg" alt="Cutting Board Designer" className="h-5 w-5" />
                     <span>Cutting Board Designer</span>
                   </div>
-                  <NavLink to="/about">
-                    <Button variant="outline" size="xs">
-                      About
-                      <InfoIcon size={16} />
-                    </Button>
-                  </NavLink>
+                  <div className="inline-flex items-center gap-1">
+                    <NavLink to="/about">
+                      <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+                        <InfoIcon size={16} />
+                      </Button>
+                    </NavLink>
+                    <AuthButton/>
+                  </div>
                 </div>
                 <div className="h-px bg-transparent my-2" />
                 <BoardSettings />

@@ -1,6 +1,7 @@
 import { NavLink } from "./NavLink";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
+import { AuthButton } from "./AuthButton";
 
 const CuttingBoardDesignerNav = ({ back }) => {
   return(
@@ -20,6 +21,9 @@ const CuttingBoardDesignerNav = ({ back }) => {
         <span className="hidden md:inline text-base text-zinc-950 font-bold text-muted-foreground">
           Cutting Board Designer
         </span>
+      </div>
+      <div className="fixed top-6 right-4 z-20">
+        <AuthButton />
       </div>
     </>
   )

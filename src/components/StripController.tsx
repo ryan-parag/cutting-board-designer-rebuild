@@ -6,7 +6,7 @@ import type { Strip } from '@/types/board';
 import { Button } from './ui/button';
 
 export function StripController() {
-  const { config, reorderStrips, addStrip, removeStrip, updateStrip, selectedStripId, selectStrip } = useBoardStore();
+  const { config, reorderStrips, addStrip, removeStrip, updateStrip, selectedStripId, selectStrip, unitSystem } = useBoardStore();
   const { strips } = config;
   const clearAllStrips = useBoardStore((s) => s.clearAllStrips);
 
@@ -42,6 +42,7 @@ export function StripController() {
               onSelect={() => selectStrip(strip.id === selectedStripId ? null : strip.id)}
               onRemove={() => removeStrip(strip.id)}
               onUpdate={(updates) => updateStrip(strip.id, updates)}
+              unitSystem={unitSystem}
             />
           ))}
         </Reorder.Group>
@@ -67,15 +68,32 @@ function StripItem({
   onSelect,
   onRemove,
   onUpdate,
+  unitSystem = 'imperial',
 }: {
   strip: Strip;
   isSelected: boolean;
   onSelect: () => void;
   onRemove: () => void;
   onUpdate: (updates: Partial<Omit<Strip, 'id'>>) => void;
+  unitSystem?: 'imperial' | 'metric';
 }) {
   const controls = useDragControls();
   const specie = getSpecieById(strip.specieId);
+  
+  // Convert for display: imperial to metric (multiply by 25.4)
+  const displayWidth = unitSystem === 'metric' ? parseFloat((strip.width * 25.4).toFixed(2)) : strip.width;
+  const unitLabel = unitSystem === 'metric' ? 'mm' : '"';
+  
+  // Convert back from display: metric to imperial (divide by 25.4)
+  const handleWidthChange = (newDisplayValue: number) => {
+    const newValue = unitSystem === 'metric' 
+      ? parseFloat((newDisplayValue / 25.4).toFixed(4))
+      : newDisplayValue;
+    onUpdate({ width: Math.max(0.125, newValue) });
+  };
+  
+  const convertedStep = unitSystem === 'metric' ? parseFloat((0.125 * 25.4).toFixed(2)) : 0.125;
+  const convertedMin = unitSystem === 'metric' ? parseFloat((0.125 * 25.4).toFixed(2)) : 0.125;
 
   return (
     <Reorder.Item
@@ -121,13 +139,13 @@ function StripItem({
       <div className="flex items-center gap-1">
         <input
           type="number"
-          value={strip.width}
-          onChange={(e) => onUpdate({ width: Math.max(0.125, parseFloat(e.target.value) || 0.125) })}
-          step={0.125}
-          min={0.125}
+          value={displayWidth}
+          onChange={(e) => handleWidthChange(parseFloat(e.target.value) || convertedMin)}
+          step={convertedStep}
+          min={convertedMin}
           className="h-7 w-14 rounded-sm border-none bg-transparent group-hover:bg-black/5 px-2 text-right text-xs font-medium tabular-nums text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
         />
-        <span className="text-[10px] text-muted-foreground">"</span>
+        <span className="text-[10px] text-muted-foreground">{unitLabel}</span>
       </div>
 
       {/* Remove */}

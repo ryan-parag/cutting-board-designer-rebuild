@@ -1,13 +1,16 @@
 import { useRef } from 'react';
 import { useBoardStore } from '@/store/useBoardStore';
 import { Card } from '@/components/ui/card';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, LayoutGrid } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Canvas as R3FCanvas } from '@react-three/fiber';
+import { Button } from '../ui/button';
+import { NavLink } from '../NavLink';
+import { AuthButton } from '../AuthButton';
 import { Lighting, BoardScene, CameraControls, BOARD_HEIGHT } from '@/components/Canvas';
 
 export function GluePanel() {
-  const { config, metrics } = useBoardStore();
+  const { config, metrics, user } = useBoardStore();
   const { strips, sourceBoardThickness } = config;
   const controlsRef = useRef<any>();
   const totalWidth = strips.reduce((sum, s) => sum + s.width, 0);
@@ -15,6 +18,18 @@ export function GluePanel() {
   return (
     <div className="w-full pt-24 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        <div className="absolute top-7 right-6 z-50 inline-flex items-center gap-2">
+          {
+            user && (
+              <NavLink to="/my-designs">
+                <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+                  <LayoutGrid size={16} />
+                </Button>
+              </NavLink>
+            )
+          }
+          <AuthButton/>
+        </div>
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold mb-2">Step 3: Glue Panel</h1>
           <p className="text-muted-foreground">Join all strips together to create the edge-grain panel.</p>

@@ -1,6 +1,7 @@
 import { useBoardStore } from '@/store/useBoardStore';
 import type { BoardType } from '@/types/board';
 import { NavLink } from './NavLink';
+import { Button } from './ui/button';
 
 export function BoardSettings() {
   const {
@@ -12,11 +13,24 @@ export function BoardSettings() {
     setKerf,
     setFlipEveryOther,
     setRotateEveryOther,
+    unitSystem = 'imperial', // Default to imperial
+    setUnitSystem,
   } = useBoardStore();
+
+  const currentUnit = unitSystem === 'metric' ? 'mm' : '"';
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Board Settings</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Board Settings</h3>
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={() => setUnitSystem?.(unitSystem === 'metric' ? 'imperial' : 'metric')}
+        >
+          {unitSystem === 'metric' ? 'Switch to Imperial' : 'Switch to Metric'}
+        </Button>
+      </div>
 
       <div className="space-y-1">
         <RadioGroupField
@@ -40,35 +54,39 @@ export function BoardSettings() {
           label="Source Length"
           value={config.sourceBoardLength}
           onChange={setSourceBoardLength}
-          unit='"'
+          unit={currentUnit}
           step={0.5}
           min={1}
+          unitSystem={unitSystem}
         />
         <NumberField
           label="Source Thickness"
           value={config.sourceBoardThickness}
           onChange={setSourceBoardThickness}
-          unit='"'
+          unit={currentUnit}
           step={0.1}
           min={0.1}
+          unitSystem={unitSystem}
         />
         {config.boardType === 'end' && (
           <NumberField
             label="End-grain Thickness"
             value={config.endGrainThickness}
             onChange={setEndGrainThickness}
-            unit='"'
+            unit={currentUnit}
             step={0.125}
             min={0.25}
+            unitSystem={unitSystem}
           />
         )}
         <NumberField
           label="Blade Kerf"
           value={config.kerf}
           onChange={setKerf}
-          unit='"'
+          unit={currentUnit}
           step={0.025}
           min={0}
+          unitSystem={unitSystem}
         />
       </div>
 
@@ -97,6 +115,7 @@ function NumberField({
   unit,
   step = 1,
   min = 0,
+  unitSystem = 'imperial',
 }: {
   label: string;
   value: number;
@@ -104,17 +123,32 @@ function NumberField({
   unit: string;
   step?: number;
   min?: number;
+  unitSystem?: 'imperial' | 'metric';
 }) {
+  // Convert for display: imperial to metric (multiply by 25.4)
+  const displayValue = unitSystem === 'metric' ? parseFloat((value * 25.4).toFixed(2)) : value;
+  
+  // Convert back from display: metric to imperial (divide by 25.4)
+  const handleChange = (newDisplayValue: number) => {
+    const newValue = unitSystem === 'metric' 
+      ? parseFloat((newDisplayValue / 25.4).toFixed(4))
+      : newDisplayValue;
+    onChange(Math.max(min, newValue));
+  };
+
+  const convertedMin = unitSystem === 'metric' ? parseFloat((min * 25.4).toFixed(2)) : min;
+  const convertedStep = unitSystem === 'metric' ? parseFloat((step * 25.4).toFixed(2)) : step;
+
   return (
     <label className="flex flex-col gap-1">
       <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
       <div className="transition flex items-center rounded-lg bg-background hover:bg-zinc-100 focus:bg-background border border-zinc-300 focus:border-zinc-950">
         <input
           type="number"
-          value={value}
-          onChange={(e) => onChange(Math.max(min, parseFloat(e.target.value) || min))}
-          step={step}
-          min={min}
+          value={displayValue}
+          onChange={(e) => handleChange(parseFloat(e.target.value) || convertedMin)}
+          step={convertedStep}
+          min={convertedMin}
           className="h-8 w-full bg-transparent px-2.5 text-sm font-medium tabular-nums text-foreground focus:outline-none"
         />
         <span className="pr-2.5 text-xs text-muted-foreground">{unit}</span>
