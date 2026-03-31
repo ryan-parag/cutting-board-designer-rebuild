@@ -25,7 +25,7 @@ export function AuthButton() {
           <UserIcon size={18} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 -translate-x-2 p-0">
+      <PopoverContent className="w-80 translate-x-2 p-0">
         {user ? (
           <LoggedInView user={user} onSignOut={() => setIsOpen(false)} />
         ) : (
@@ -110,12 +110,6 @@ function LoggedInView({
       </div>
 
       <div className="space-y-2 p-4">
-        <div className="flex justify-between items-center">
-          <span className="text-sm text-muted-foreground">Saved Designs</span>
-          <span className="text-lg font-semibold">
-            {isLoading ? '...' : designCount}
-          </span>
-        </div>
         <Button
           variant="default"
           size="sm"
@@ -123,7 +117,7 @@ function LoggedInView({
           onClick={() => navigate('/my-designs')}
         >
           <FolderOpen size={14} />
-          View All
+          View Saved Designs ({isLoading ? '...' : designCount})
         </Button>
         <Button
           variant="outline"

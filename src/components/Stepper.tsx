@@ -18,7 +18,7 @@ export function Stepper({ steps }: StepperProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <header className="flex items-center justify-center gap-2 px-8 py-4 fixed top-4 left-1/2 -translate-x-1/2 z-20 rounded-full bg-black/10 backdrop-blur-xl shadow-lg w-full max-w-80"
+      <header className="flex items-center justify-center gap-2 px-8 py-4 fixed top-4 left-1/2 -translate-x-1/2 z-20 rounded-full bg-black/10 backdrop-blur-xl shadow-lg w-full max-w-48 md:max-w-80"
       style={{ boxShadow: '0 24px 60px rgba(0, 0, 0, 0.08)' }}
     >
         <div className="absolute left-2">

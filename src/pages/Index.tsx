@@ -3,7 +3,7 @@ import { BoardSettings } from '@/components/BoardSettings';
 import { StripController } from '@/components/StripController';
 import { MetricsSummary } from '@/components/MetricsSummary';
 import { useBoardStore } from '@/store/useBoardStore';
-import { SlidersHorizontal, InfoIcon, User } from 'lucide-react';
+import { SlidersHorizontal, InfoIcon, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FeedbackPopover from '@/components/FeedbackPopover';
 import { Stepper } from '@/components/Stepper';
@@ -58,7 +58,7 @@ function Designer() {
 }
 
 export default function Index() {
-  const { config } = useBoardStore();
+  const { config, user, currentStep } = useBoardStore();
   const steps = [
     { name: 'Design', children: <Designer /> },
     { name: 'Cut Strips', children: <CutStrips /> },
@@ -70,8 +70,24 @@ export default function Index() {
     steps.push({ name: 'Final Glue-up', children: <FinalGlueUp /> });
   }
 
+  console.log(config)
+
   return (
     <div className="h-svh w-full overflow-y-scroll">
+      <div className={`absolute top-7 left-6 z-50 inline-flex items-center gap-2 ${currentStep === 0 && 'lg:hidden'}`}>
+        <AuthButton/>
+      </div>
+      {
+        user && (
+          <div className={`absolute top-7 right-6 z-50 inline-flex ${currentStep === 0 && 'lg:hidden'} items-center gap-2`}>
+          <NavLink to="/my-designs">
+            <Button variant="outline" size="icon" className="rounded-full bg-black/5 border-black/10 backdrop-blur-xl hover:bg-white">
+              <LayoutGrid size={16} />
+            </Button>
+          </NavLink>
+          </div>
+        )
+      }
       <Stepper steps={steps} />
       <FeedbackPopover/>
     </div>
@@ -105,7 +121,6 @@ function MobileControls() {
                         <InfoIcon size={16} />
                       </Button>
                     </NavLink>
-                    <AuthButton/>
                   </div>
                 </div>
                 <div className="h-px bg-transparent my-2" />
