@@ -141,8 +141,8 @@ export default function ResetPassword() {
                 {error || 'The password reset link has expired or is invalid. Please request a new one.'}
               </p>
             </div>
-            <Button onClick={() => navigate('/')} className="w-full">
-              Return to Home
+            <Button onClick={() => navigate('/')} variant={'default'}>
+              Return Home
             </Button>
           </div>
         </div>
